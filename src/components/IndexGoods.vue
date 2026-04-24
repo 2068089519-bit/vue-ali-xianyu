@@ -20,7 +20,7 @@
        }	
 	}
 </script>
-<style style="css" scoped>
+<style scoped>
 *{
 	margin: 0;
 	padding: 0;
@@ -32,41 +32,44 @@ ul,li{
 	text-decoration: none;
 }
 .goodsbox{
-	padding-top: .4rem;
-    border-bottom: .8rem solid #f3f3f3;   
+	padding: 1rem 0.5rem;
+    background-color: #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 .goodslist{
-    width: 98%;
+    width: 100%;
     height: auto;
-    margin: auto;
     overflow: hidden;
-    display: -webkit-flex;
     display: flex;
     text-align: center;
+    justify-content: space-around;
 }
 .goodslist li{
     position: relative;
-    float: left;
-    height: auto;
-    margin: 0.4rem 2% 0.4rem 2%;
+    width: 23%;
+    padding: 0.8rem 0.5rem;
+    border-radius: 0.8rem;
+    background-color: #fafafa;
+    transition: all 0.3s ease;
 }
-.goodslist li{
-    width: 29%;
+.goodslist li:active {
+    background-color: #f0f0f0;
+    transform: scale(0.98);
 }
 
 .typelist-img{
-    width: 3rem;
-    height: 3rem;
+    width: 3.5rem;
+    height: 3.5rem;
+    margin-bottom: 0.5rem;
 }
 .typelist-title{
-    font-size: 1.4rem;
-    padding: 0 0.4rem;
-    color: black;
-    font-weight: 400;
+    font-size: 1.25rem;
+    color: #333;
+    font-weight: 600;
 }
 .typelist-desc{
-    color: #666;
-    font-size: 1rem;
-    margin-bottom: .5rem;
+    color: #999;
+    font-size: 0.95rem;
+    margin-top: 0.2rem;
 }
 </style>

@@ -128,25 +128,29 @@ ul,li{
 
 .typewrap{
 	background-color: #fff;
-	padding: 1rem;
-	margin-top: 0.5rem;
+	padding: 1.2rem;
+	margin-top: 0.8rem;
+	box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 .section-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	margin-bottom: 1rem;
+	margin-bottom: 1.2rem;
 }
 .section-title {
-	font-size: 1.5rem;
+	font-size: 1.6rem;
 	font-weight: 700;
 	color: #333;
-	padding-left: 0.5rem;
+	padding-left: 0.6rem;
 	border-left: 3px solid #ffda44;
 }
 .more-link {
 	font-size: 1.2rem;
 	color: #999;
+	background-color: #fafafa;
+	padding: 0.4rem 0.8rem;
+	border-radius: 1rem;
 }
 .typelist{
     width: 100%;
@@ -161,6 +165,10 @@ ul,li{
     margin-right: 2%;
     margin-bottom: 1rem;
     box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+.typelist li:active {
+    transform: scale(0.98);
 }
 .typelist li:nth-of-type(4n) {
 	margin-right: 0;
@@ -169,9 +177,10 @@ ul,li{
 	width: 100%;
 	padding-top: 100%;
 	position: relative;
-	border-radius: 8px;
+	border-radius: 12px;
 	overflow: hidden;
 	background-color: #f5f5f5;
+	box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 .typelist-img{
     position: absolute;
