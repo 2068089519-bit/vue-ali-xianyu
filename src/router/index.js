@@ -5,6 +5,7 @@ import Yutang from '@/pages/Yutang'
 import Message from '@/pages/Message'
 import My from '@/pages/My'
 import Login from '@/pages/Login'
+import Register from '@/pages/Register'
 import Search from '@/pages/Search'
 import Category from '@/pages/Category'
 import Addpic from '@/pages/Addpic'
@@ -40,6 +41,10 @@ export default new Router({
       {
         path: '/login',
         component: Login
+      },
+      {
+        path: '/register',
+        component: Register
       },
       {
         path: '/search',
