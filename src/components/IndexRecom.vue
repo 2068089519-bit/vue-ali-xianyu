@@ -1,28 +1,114 @@
 <template>
 	<div class="typewrap">
+		<div class="section-header">
+			<h3 class="section-title">新鲜的</h3>
+			<span class="more-link" @click="goMore">查看更多 ></span>
+		</div>
 		<ul class="typelist">
-			<li v-for="data in typelist" key="data.id">
-	          <div class="item" @click="util.toast">
-	          <div class="text">
-	            <p class="typelist-title">{{data.title}}</p>
-	            <p class="typelist-desc">{{data.desc}}</p>
-	           </div>
-	            <img :src="data.src" class="typelist-img">
+			<li v-for="(data, index) in displayList" :key="index" @click="goDetail(data)">
+	          <div class="item">
+	          	<div class="img-wrapper">
+	            	<img :src="data.src" class="typelist-img">
+	            </div>
+	            <div class="text">
+	            	<p class="typelist-title">{{data.title}}</p>
+	            	<p class="typelist-desc">{{data.desc}}</p>
+	            	<p class="typelist-price" v-if="data.price">{{data.price}}</p>
+	            </div>
 	          </div>
 	    	</li>    
 		</ul>
 	</div>
 </template>
 <script>
+import {Toast} from 'mint-ui'
 	export default {
 		props: {
        	 typelist: {
        	 	type: Array
        	 }
-       }	
+       },
+       data() {
+       		return {
+       			defaultList: [
+       				{
+       					id: 1,
+       					title: '汉服',
+       					desc: '古风服饰精选',
+       					price: '¥199起',
+       					src: './static/hanfu.png'
+       				},
+       				{
+       					id: 2,
+       					title: 'JK制服',
+       					desc: '学院风穿搭',
+       					price: '¥128起',
+       					src: './static/jk.png'
+       				},
+       				{
+       					id: 3,
+       					title: '奢侈品',
+       					desc: '大牌正品保障',
+       					price: '¥999起',
+       					src: './static/奢侈品.jpg'
+       				},
+       				{
+       					id: 4,
+       					title: '宠物',
+       					desc: '萌宠领养专区',
+       					price: '免费领养',
+       					src: './static/pet.png'
+       				},
+       				{
+       					id: 5,
+       					title: '手机',
+       					desc: '二手手机交易',
+       					price: '¥599起',
+       					src: './static/手机.png'
+       				},
+       				{
+       					id: 6,
+       					title: '电脑',
+       					desc: '数码产品优选',
+       					price: '¥1299起',
+       					src: './static/computer.jpg'
+       				},
+       				{
+       					id: 7,
+       					title: '古琴',
+       					desc: '古典乐器收藏',
+       					price: '¥2999起',
+       					src: './static/古琴.jpg'
+       				},
+       				{
+       					id: 8,
+       					title: '民族服饰',
+       					desc: '特色服装展示',
+       					price: '¥299起',
+       					src: './static/minzu.png'
+       				}
+       			]
+       		}
+       },
+       computed: {
+       		displayList() {
+       			if (this.typelist && this.typelist.length > 0) {
+       				return this.typelist
+       			}
+       			return this.defaultList
+       		}
+       },
+       methods: {
+       		goMore() {
+       			Toast('查看更多功能开发中')
+       		},
+       		goDetail(item) {
+       			Toast(`查看: ${item.title}`)
+       		}
+       }
 	}
 </script>
-<style lang="css" scoped>
+<style scoped>
 *{
 	margin: 0;
 	padding: 0;
@@ -32,51 +118,89 @@ ul,li{
 }
 .item{
 	text-decoration: none;
-	display: -webkit-flex;
 	display: flex;
+	flex-direction: column;
 }
 .text{
 	text-align: left;
-	flex:1;
+	margin-top: 0.6rem;
 }
 
+.typewrap{
+	background-color: #fff;
+	padding: 1rem;
+	margin-top: 0.5rem;
+}
+.section-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 1rem;
+}
+.section-title {
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: #333;
+	padding-left: 0.5rem;
+	border-left: 3px solid #ffda44;
+}
+.more-link {
+	font-size: 1.2rem;
+	color: #999;
+}
 .typelist{
     width: 100%;
     height: auto;
-    margin: auto;
     overflow: hidden;
-    text-align: left;
+    display: flex;
+    flex-wrap: wrap;
 }
 .typelist li{
     position: relative;
-    float: left;
-    height: auto;
-    padding:  1rem 4% 0.8rem 4%;
+    width: 23.5%;
+    margin-right: 2%;
+    margin-bottom: 1rem;
     box-sizing: border-box;
 }
-.typelist li:nth-of-type(2n+1) {
-	border-right: 1px solid #f3f3f3;
+.typelist li:nth-of-type(4n) {
+	margin-right: 0;
 }
-.typelist li{
-    width: 50%;
-    border-bottom: 1px solid #f3f3f3;
+.img-wrapper {
+	width: 100%;
+	padding-top: 100%;
+	position: relative;
+	border-radius: 8px;
+	overflow: hidden;
+	background-color: #f5f5f5;
 }
 .typelist-img{
-    width: 4rem;
-    height: 4rem;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 .typelist-title{
-    font-size: 1.4rem;
-    color: black;
-    font-weight: 500;
+    font-size: 1.25rem;
+    color: #333;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .typelist-desc{
-    color: #666;
+    color: #999;
     font-size: 1rem;
-    margin-top: .3rem;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
+    margin-top: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
-
+.typelist-price {
+	color: #ff4d4f;
+	font-size: 1.2rem;
+	font-weight: 600;
+	margin-top: 0.3rem;
+}
 </style>

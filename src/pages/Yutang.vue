@@ -1,497 +1,512 @@
 <template>
-<div class="wrap">
-	<div class="inputwrap">
-		<div class="goinput" @click="util.toast">
-			<input type="text" placeholder="请输入鱼塘关键字">
+<div class="yutang-wrapper">
+	<div class="top-navbar">
+		<div class="logo">
+			<img src="../assets/images/logo.png" alt="闲鱼">
+			<span class="app-name">闲鱼</span>
+		</div>
+		<div class="nav-title">鱼塘</div>
+		<div class="home-btn" @click="goHome">
+			<span>首页</span>
 		</div>
 	</div>
-	<div class="banner">
-		<mt-swipe :auto="3000">
-	      <mt-swipe-item
-	       v-for="data in banner" key="data.id">
-	        <img :src="data.src">
-	      </mt-swipe-item>
-	    </mt-swipe>
-	</div>
-	<div class="interest">
-		<div class="titlebox">
-			<p class="title">你可能感兴趣的鱼塘</p>
-		</div>
-		<div class="swiper-box">
-		    <swiper :options="swiperOption">
-		        <swiper-slide v-for="date in intersets" key="data.id">
-		        	<div @click="util.toast" class="item">
-		        		<img class="img" :src="date.img" alt="">
-		        		<div class="name">{{date.title}}</div>
-		        		<div class="info">
-		        			<p class="desc">{{date.desc}}</p>
-		        		</div>
-		        		<button class="add">+ 加入</button>
-		        	</div>
-		        </swiper-slide>
-      		</swiper>
-      	</div>
-	</div>
-	<div class="questions">
-		<div class="titlebox">
-			<p class="title">鱼塘问答</p>
-			<span class="ask">去提问</span>
-		</div>
-		<div class="questionsbox" v-for="question in questions" key="question.id">
-			<div class="title">{{question.title}}</div>
-			<div class="answer">
-				<span class="da">答</span>
-				<div class="text">{{question.answer}}</div>
-				<div class="imgshow" v-if="question.img !== undefined ">
-					<img :src="question.img" alt=""/>
-				</div>
-			</div>
-			<div class="bottom">
-				<div class="yutang">{{question.yutang}}</div>
-				<div class="toanswer">去回答</div>
-			</div>
+	
+	<div class="search-section">
+		<div class="search-box">
+			<img src="../assets/images/search.png" alt="搜索" class="search-icon">
+			<input type="text" placeholder="请输入鱼塘关键字" readonly>
 		</div>
 	</div>
-	<div class="interest quanzi">
-		<div class="titlebox">
-			<p class="title">土豪圈儿都在玩</p>
-		</div>
-		<div class="swiper-box">
-		    <swiper :options="swiperOption1">
-		        <swiper-slide class="show" v-for="date in tuhao" key="data.id">
-		        	<div @click="util.toast" class="item">
-			        	<div class="imgdisplay" v-if="date.img !== undefined ">
-							<img class="imgbig" :src="date.img" alt="">
+	
+	<div class="content-area">
+		<mt-navbar v-model="selected" class="tab-nav">
+			<mt-tab-item id="1"><span class="tab-text">新鲜的</span></mt-tab-item>
+			<mt-tab-item id="2"><span class="tab-text">附近的</span></mt-tab-item>
+		</mt-navbar>
+		
+		<mt-tab-container class="tab-container" v-model="selected">
+			<mt-tab-container-item id="1">
+				<div class="goods-list">
+					<div class="goods-item" v-for="(data, index) in news" :key="index" @click="buygood(data)">
+						<div class="goods-header">
+							<img :src="data.avatar" class="avatar" alt="">
+							<div class="user-info">
+								<p class="username">{{data.name}}</p>
+								<p class="time">{{data.time}}</p>
+							</div>
+							<span class="price">{{data.price}}</span>
 						</div>
-		        		<div class="name">{{date.title}}</div>
-		        		<div class="info">
-		        			<p class="desc">{{date.desc}}</p>
-		        		</div>
-		        	</div>
-		        </swiper-slide>
-      	</swiper>
-    </div>
-	</div>
-	<div class="interest quanzi ">
-		<div class="titlebox">
-			<p class="title">厉害了我的中国风</p>
-		</div>
-		<div class="swiper-box">
-		    <swiper :options="swiperOption1">
-		        <swiper-slide class="show" v-for="date in chinas" key="data.id">
-		        	<div @click="util.toast" class="item">
-			        	<div class="imgdisplay" v-if="date.img !== undefined ">
-							<img class="imgbig" :src="date.img" alt="">
+						<div class="goods-imgbox">
+							<img :src="data.img" class="goods-img" alt="">
 						</div>
-		        		<div class="name">{{date.title}}</div>
-		        		<div class="info">
-		        			<p class="desc">{{date.desc}}</p>
-		        		</div>
-		        	</div>
-		        </swiper-slide>
-      		</swiper>
-    </div>
+						<div class="goods-detail">
+							<p class="desc">{{data.desc}}</p>
+						</div>
+						<div class="goods-bottom">
+							<div class="addr">{{data.add}}</div>
+							<div class="kind">{{data.kind}}</div>
+							<div class="star" v-if="data.star !== '' ">{{data.star}}</div>
+							<div class="browsers" v-if="data.num !== '' ">{{data.num}}人看过</div>
+						</div>
+					</div>
+					
+					<div class="recommend-section">
+						<h3 class="section-title">你可能感兴趣的鱼塘</h3>
+						<div class="recommend-list">
+							<div class="recommend-item" v-for="(item, index) in recoms" :key="index">
+								<div class="recommend-info">
+									<p class="pond-name">{{item.title}}</p>
+									<p class="pond-stats">
+										<span>发布数 {{item.members}}</span>
+										<span>昨日人气 +{{item.num}}</span>
+									</p>
+									<p class="pond-desc">
+										<span class="tag">公告</span>
+										<span>{{item.produ}}</span>
+									</p>
+								</div>
+								<div class="recommend-imgs" v-if="item.images && item.images.length">
+									<img class="pond-img" v-for="(img, imgIndex) in item.images.slice(0, 3)" :key="imgIndex" :src="img.img" alt="">
+								</div>
+								<div class="pond-distance">
+									距离你{{item.destance}}米
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</mt-tab-container-item>
+			
+			<mt-tab-container-item id="2">
+				<div class="goods-list">
+					<div class="goods-item" v-for="(data, index) in nears" :key="index" @click="buygood(data)">
+						<div class="goods-header">
+							<img :src="data.avatar" class="avatar" alt="">
+							<div class="user-info">
+								<p class="username">{{data.name}}</p>
+								<p class="time">{{data.time}}</p>
+							</div>
+							<span class="price">{{data.price}}</span>
+						</div>
+						<div class="goods-imgbox">
+							<img :src="data.img" class="goods-img" alt="">
+						</div>
+						<div class="goods-detail">
+							<p class="desc">{{data.desc}}</p>
+						</div>
+						<div class="goods-bottom">
+							<div class="addr">{{data.add}}</div>
+							<div class="kind">{{data.kind}}</div>
+						</div>
+					</div>
+				</div>
+			</mt-tab-container-item>
+		</mt-tab-container>
 	</div>
-	<div class="interest quanzi ">
-		<div class="titlebox">
-			<p class="title">不可错过的鱼塘</p>
-		</div>
-		<div class="list" v-for="date in lists">
-			<img :src="date.img" alt="" class="image">
-			<div class="info">
-				<div class="head">
-					<p class="title">{{date.title}}</p>
-					<span class="level">{{date.level}}</span>
-				</div>
-				<div class="text">
-					<p class="desc">{{date.desc}}</p>
-				</div>
-				<div class="hot">
-					<span>人气{{date.renqi}}·发布{{date.fabu}}</span>
-				</div>
-			</div>
-		</div>
-	</div>
-	<a v-on:click.stop="totop" id="btn"></a>
-	<div class="block"></div>
-	<NavBottom ></NavBottom>
-</div>	
+	
+	<div class="bottom-block"></div>
+	<NavBottom></NavBottom>
+</div>
 </template>
 <script>
-import NavBottom from '@/components/NavBottom'
 import {mapActions} from 'vuex'
+import NavBottom from '@/components/NavBottom'
 export default {
-		components: {
-			NavBottom
-		},
-    data () {
-            return {
-            scrollWatch:true,
-            isTop: true,
-            timer: null,
-            swiperOption: {
-  	          slidesPerView: 'auto',
-  	          spaceBetween: 30,
-	          },
-  	        swiperOption1: {
-  	          slidesPerView: 'auto',
-  	          spaceBetween: 30,
-  	        },
-            banner: [],
-            intersets: [],
-            questions: [],
-            tuhao: [],
-            chinas: [],
-            lists: []
-        }
-      },
-    methods: {
-        	top () {
-        		var oTop = document.documentElement.scrollTop || document.body.scrollTop; 
-        		var clientHeight = document.documentElement.clientHeight;
-        		var obtn = document.getElementById('btn')
-        		console.log(obtn)
-        		console.log(oTop)
-        		console.log(clientHeight)
-		        if(oTop >= clientHeight){  //如果滚动高度大于可视区域高度，则显示回到顶部按钮
-		            obtn.style.display = 'block';
-		        }else{         //否则隐藏
-		            obtn.style.display = 'none';
-		        }
-		        //主要用于判断当 点击回到顶部按钮后 滚动条在回滚过程中，若手动滚动滚动条，则清除定时器
-		        if(!this.isTop){
-		            clearInterval(this.timer);
-		        }
-		        this.isTop = false;
-		  },
-	    totop () {
-	    	this.timer = setInterval(() => {
-            //获取滚动条的滚动高度
-            var oTop = document.documentElement.scrollTop || document.body.scrollTop;
-            //用于设置速度差，产生缓动的效果
-            var speed = Math.floor(-oTop / 8);
-            document.documentElement.scrollTop = document.body.scrollTop = oTop + speed;
-            this.isTop =true;  //用于阻止滚动事件清除定时器
-            if(oTop == 0){
-                clearInterval(this.timer);
-          	}
-      		},20);	
-  	}
-    },
-    mounted() {
-      // 是当前滚动条位置在最初始的位置
-      document.documentElement.scrollTop = document.body.scrollTop = 0
-			window.addEventListener('scroll', this.top,false)
-			this.$store.dispatch('setCurindex', 1)
-			console.log(this.$store.state.mutation.curindex)
-      this.axios.get('https://easy-mock.com/mock/593ebbfe8ac26d795feb44f8/index/banner')
-              .then((response) => {
-                this.banner = response.data.banner
-                console.log(this.banner)
-            })
-            .catch(function (error) {
-              console.log(error) 
-            })
-      this.axios.get('https://easy-mock.com/mock/593ebbfe8ac26d795feb44f8/index/interesets')
-              .then((response) => {
-                this.intersets = response.data.intersets
-                console.log(this.intersets)
-            })
-            .catch(function (error) {
-              console.log(error) 
-            })
-      this.axios.get('https://easy-mock.com/mock/593ebbfe8ac26d795feb44f8/index/questions')
-              .then((response) => {
-                this.questions = response.data.questions
-                console.log(this.questions)
-            })
-            .catch(function (error) {
-              console.log(error) 
-            })
-      this.axios.get('https://easy-mock.com/mock/593ebbfe8ac26d795feb44f8/index/questions')
-              .then((response) => {
-                this.questions = response.data.questions
-                console.log(this.questions)
-            })
-            .catch(function (error) {
-              console.log(error) 
-            })
-      this.axios.get('https://easy-mock.com/mock/593ebbfe8ac26d795feb44f8/index/tuhao')
-              .then((response) => {
-                this.tuhao = response.data.tuhao
-                console.log(this.tuhao)
-            })
-            .catch(function (error) {
-              console.log(error) 
-            })
-      this.axios.get('https://easy-mock.com/mock/593ebbfe8ac26d795feb44f8/index/list')
-              .then((response) => {
-                this.lists = response.data.lists
-                console.log(this.lists)
-            })
-            .catch(function (error) {
-              console.log(error) 
-            })
-      this.axios.get('https://easy-mock.com/mock/593ebbfe8ac26d795feb44f8/index/chinas')
-              .then((response) => {
-                this.chinas = response.data.chinas
-                console.log(this.chinas)
-            })
-            .catch(function (error) {
-              console.log(error) 
-            })
-		},
-		destroyed () {
-	 		this.scrollWatch = false;
+	components: {
+		NavBottom
+	},
+	data () {
+		return {
+			selected: '1',
+			news: [
+				{
+					'id': '1',
+					'avatar': './static/1.png',
+					'name': 'jxh_0709',
+					'time': '12分钟前来过',
+					'price': '￥125.10',
+					'img': './static/01.png',
+					'desc': '小番茄定制2017新款显瘦竖条纹半身裙高腰纽扣开叉雪纺中长款半裙',
+					'add': '来自郑州',
+					'kind': '鱼塘|网红衣服鱼塘',
+					'star': '点赞',
+					'num': '15'
+				},
+				{
+					'id': '2',
+					'avatar': './static/2.png',
+					'name': '糖果xt90',
+					'time': '1小时前来过',
+					'price': '￥80',
+					'img': './static/02.png',
+					'desc': '买一送一：欧洲力淑女包，感兴趣的给我留言哟',
+					'add': '来自北京',
+					'kind': '鱼塘|给闲置的衣服寻找有缘人',
+					'star': '',
+					'num': ''
+				},
+				{
+					'id': '3',
+					'avatar': './static/3.png',
+					'name': '流浪在天际',
+					'time': '7小时前来过',
+					'price': '￥100',
+					'img': './static/03.png',
+					'desc': '席梦思床垫1.8米x2米 95新，换了乳胶，上门自提',
+					'add': '来自南昌',
+					'kind': '鱼塘|塘山镇',
+					'star': '点赞',
+					'num': '2'
+				},
+				{
+					'id': '4',
+					'avatar': './static/4.png',
+					'name': '万莉佳',
+					'time': '8小时前来过',
+					'price': '￥80',
+					'img': './static/04.png',
+					'desc': '绑带细跟真皮凉鞋，清鞋柜，300多买来的，穿过两次，9.5新，34码，鞋跟10厘米左右，鞋子多，便宜处理',
+					'add': '来自南昌',
+					'kind': '鱼塘|众鑫城上城',
+					'star': '',
+					'num': ''
+				}
+			],
+			nears: [
+				{
+					'id': '1',
+					'avatar': './static/avatar.jpg',
+					'name': '附近用户A',
+					'time': '30分钟前来过',
+					'price': '￥150',
+					'img': './static/cloth.jpg',
+					'desc': '全新连衣裙，吊牌都在，尺码不合适转让',
+					'add': '距离500米',
+					'kind': '鱼塘|附近闲置'
+				},
+				{
+					'id': '2',
+					'avatar': './static/avatar.jpg',
+					'name': '附近用户B',
+					'time': '2小时前来过',
+					'price': '￥200',
+					'img': './static/computer.jpg',
+					'desc': '95新笔记本电脑，办公游戏都没问题',
+					'add': '距离1公里',
+					'kind': '鱼塘|附近闲置'
+				}
+			],
+			recoms: [
+				{
+					'title': '长江学院鱼塘',
+					'members': 393,
+					'num': 16,
+					'produ': '想要宝贝置顶的可以私聊我',
+					'destance': 291,
+					'images': [
+						{'img': './static/img1.png'},
+						{'img': './static/img2.png'},
+						{'img': './static/img3.png'}
+					]
+				},
+				{
+					'title': '华瑞锦城鱼塘',
+					'members': 60,
+					'num': 3,
+					'produ': '[专治各种疑问]鱼塘是什么？',
+					'destance': 319,
+					'images': [
+						{'img': './static/img4.png'},
+						{'img': './static/img5.png'},
+						{'img': './static/img6.png'}
+					]
+				},
+				{
+					'title': '范家新村鱼塘',
+					'members': 91,
+					'num': 6,
+					'produ': '想要宝贝置顶的可以私聊我',
+					'destance': 418,
+					'images': [
+						{'img': './static/img7.png'},
+						{'img': './static/img8.png'},
+						{'img': './static/img9.png'}
+					]
+				}
+			]
 		}
-    }
+	},
+	mounted() {
+		this.$store.dispatch('setCurindex', 1)
+		document.documentElement.scrollTop = document.body.scrollTop = 0
+	},
+	methods: {
+		goHome() {
+			this.$router.push({path: '/'})
+			this.$store.dispatch('setCurindex', 0)
+		},
+		buygood (data) {
+			this.$store.dispatch('setNews', data)
+			this.$router.push({path: '/buy'})
+		}
+	}
+}
 </script>
-<style lang="css" scoped>
-.wrap{
-  width: 100%;
-  min-height: 70rem;
-  background-color: #f7f7f7;
+<style scoped>
+.yutang-wrapper{
+	width: 100%;
+	min-height: 100vh;
+	background-color: #f5f5f5;
 }
-.inputwrap{
-  width: 100%;
-  height: 4.5rem;
-  line-height: 4.5rem;
+.top-navbar {
+	width: 100%;
+	height: 4.5rem;
+	background-color: #ffda44;
+	z-index: 100;
+	position: fixed;
+	top: 0;
+	display: flex;
+	align-items: center;
+	padding: 0 1rem;
+	box-sizing: border-box;
 }
-.block {
-  height: 4.5rem;
+.logo {
+	display: flex;
+	align-items: center;
 }
-.goinput{
-  width: 96%;
-  display: block;
-  margin: 0 auto;
-  text-align: center;
+.logo img {
+	width: 2.2rem;
+	height: 2.2rem;
 }
-.goinput input{
-  width: 100%;
-  height: 3rem;
-  outline: none;
-  background-color: #fff;
-  border: none;
-  border-radius: .4rem;
-  padding-left: 40%;
-  box-sizing:  border-box;
-  background: #fff url('../assets/images/search.png') no-repeat;
-  -webkit-background-size: 2rem 2rem;
-  background-size: 2rem 2rem;
-  background-position: 35% 50%;
+.logo .app-name {
+	font-size: 1.4rem;
+	font-weight: 700;
+	color: #333;
+	margin-left: 0.4rem;
 }
-.banner{
-    width: 100%;
-    height: 10rem;
+.nav-title {
+	flex: 1;
+	text-align: center;
+	font-size: 1.6rem;
+	font-weight: 700;
+	color: #333;
 }
-.banner img{
-    width: 100%;
-    height: 100%;
-    float: left;
+.home-btn {
+	color: #333;
+	font-size: 1.3rem;
 }
-.interest,.questions{
-  width: 100%;
-  background-color: #fff;
-  padding: 1rem 1.6rem;
-  box-sizing: border-box;
+.search-section {
+	position: fixed;
+	top: 4.5rem;
+	left: 0;
+	right: 0;
+	padding: 0.8rem 1rem;
+	background-color: #ffda44;
+	z-index: 99;
 }
-.questions {
-  margin-top: 1rem;
+.search-box {
+	width: 100%;
+	height: 3rem;
+	display: flex;
+	align-items: center;
+	border-radius: 1.5rem;
+	background-color: #fff;
+	padding: 0 1rem;
+	box-sizing: border-box;
 }
-.titlebox{
-  width: 100%;
-  margin-bottom: 1rem;
+.search-icon {
+	width: 1.4rem;
+	height: 1.4rem;
+	margin-right: 0.5rem;
 }
-.questions .titlebox {
-  display: -webkit-flex;
-  display: flex;
+.search-box input {
+	flex: 1;
+	border: none;
+	outline: none;
+	font-size: 1.2rem;
+	color: #666;
+	background: transparent;
 }
-.questions .titlebox .title{
-  flex: 1;
+.content-area {
+	margin-top: 8.5rem;
 }
-.questions .titlebox .ask {
-  font-size: 1.4rem;
-  font-weight: 700;
-  background: url('../assets/images/提问.png') no-repeat;
-  background-size: 1.8rem 1.8rem;
-  width: 6rem;
-  padding-left: 1.8rem;
-  background-position: 0 100%;
-  box-sizing: border-box;
+.tab-nav {
+	background-color: #fff;
+	position: sticky;
+	top: 8.5rem;
+	z-index: 10;
 }
-.titlebox .title:before{
-  content: '';
-  width: .3rem;
-  height: 1.4rem;
-  background-color: #ffda44;
-  display: inline-block;
-  vertical-align: middle;
-  margin-right: .4rem;
+.tab-text {
+	font-size: 1.4rem;
 }
-.titlebox .title{
-  font-size: 1.4rem;
-  font-weight: 600;
+.mint-navbar .mint-tab-item.is-selected {
+	border-bottom: 0.3rem solid #ffda44;
+	color: #ffda44;
+	margin-bottom: -0.3rem;
 }
-.swiper-slide{
-  width: 10rem;
-  height: auto;
-  padding: 1rem .6rem .6rem .6rem;
-  box-sizing: border-box;
-  margin-bottom: .4rem;
-  text-align: center;
+.tab-container {
+	background-color: #f5f5f5;
 }
-.swiper-slide .name{
-  color: #000;
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin-bottom: .4rem;
+.goods-list {
+	padding: 0.8rem;
 }
-.swiper-slide .desc{
-  color: #888;
-  font-size: 1.2rem;
-  font-weight: 400;
-  white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-    margin-bottom: .6rem;
+.goods-item {
+	background-color: #fff;
+	border-radius: 8px;
+	margin-bottom: 0.8rem;
+	overflow: hidden;
+	padding: 1rem;
 }
-.swiper-slide .img{
-  width: 3rem;
-  height: 3rem;
-  margin-bottom: .6rem;
+.goods-header {
+	display: flex;
+	align-items: center;
+	margin-bottom: 0.8rem;
 }
-.swiper-slide .item{
-  text-decoration: none;
+.avatar {
+	width: 3rem;
+	height: 3rem;
+	border-radius: 50%;
 }
-.swiper-slide .add{
-  width: 100%;
-  height: 2rem;
-  background-color: #ffda44;
-  outline: none;
-  border: none;
+.user-info {
+	flex: 1;
+	margin-left: 0.8rem;
 }
-.imgbig{
-  width: 100%;
-  height: 5rem;
-  margin-bottom: .6rem;
+.username {
+	font-size: 1.4rem;
+	color: #333;
+	font-weight: 600;
+	margin-bottom: 0.2rem;
 }
-.show:last-child{
-  display: -webkit-flex;
-  display: -moz-flex;
-  display: -ms-flex;
-  display: -o-flex;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.time {
+	font-size: 1.1rem;
+	color: #999;
 }
-.quanzi {
-  margin-top: 1rem;
+.price {
+	font-size: 1.5rem;
+	color: #ff4d4f;
+	font-weight: 700;
 }
-.questionsbox {
-  padding-top: 1rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #efefef;
+.goods-imgbox {
+	width: 100%;
+	height: 18rem;
+	border-radius: 6px;
+	overflow: hidden;
+	margin-bottom: 0.8rem;
 }
-.questionsbox:last-child {
-  border-bottom: none;
+.goods-img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 }
-.questionsbox .title {
-  font-size: 1.4rem;
-  font-weight: 600;
+.goods-detail {
+	margin-bottom: 0.8rem;
 }
-.text {
-  flex:1;
-  font-weight: 500;
+.desc {
+	font-size: 1.3rem;
+	color: #333;
+	line-height: 1.6;
+	font-weight: 500;
 }
-.da {
-  background-color: #ffda44;
-  display: inline-block;
-  width: 1.8rem;
-  height: 1.6rem;
-  text-align: center;
-  margin-right: .6rem;
-  color: #333;
+.goods-bottom {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	color: #999;
+	font-size: 1.1rem;
+	padding-top: 0.5rem;
+	border-top: 1px solid #f5f5f5;
 }
-.answer img{
-  width: 4rem;
-  height: 4rem;
-  margin-left: 1rem;
+.goods-bottom .addr {
+	margin-right: 0.8rem;
 }
-.bottom {
-  display: -webkit-flex;
-  display: flex;
-  margin-top: .6rem;
+.goods-bottom .kind {
+	margin-right: 0.8rem;
+	color: #ffda44;
 }
-.yutang {
-  flex: 1;
-  color: #888;
+.goods-bottom .star {
+	color: #666;
+	margin-right: 0.5rem;
 }
-.toanswer {
-  color: #7dc5eb;
-  font-weight: 700;
+.goods-bottom .browsers {
+	color: #999;
 }
-.questions .answer {
-  display: -webkit-flex;
-  display: flex;
-  margin-top: .6rem;
-  color: #666;
-  font-size: 1.3rem;
+.recommend-section {
+	margin-top: 1rem;
 }
-#btn {
-  width:3rem;
-  height:3rem;
-  position:fixed; 
-  z-index: 10;
-  background-color: #fff;
-  right:2.5rem; 
-  bottom:7rem; 
-  display:none; 
-  background:url('../assets/images/返回顶部.png') no-repeat;
-  background-size: cover;
+.section-title {
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: #333;
+	margin-bottom: 1rem;
+	padding-left: 0.5rem;
+	border-left: 3px solid #ffda44;
 }
-.list {
-  padding-top: 1.2rem;
-  box-sizing: border-box;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #eee;
-  display: -webkit-flex;
-  display: flex;
+.recommend-list {
+	display: flex;
+	overflow-x: auto;
+	padding-bottom: 0.5rem;
 }
-.list .image{
-  width: 5rem;
-  height: 5rem;
+.recommend-item {
+	width: 22rem;
+	flex-shrink: 0;
+	margin-right: 1rem;
+	background-color: #fff;
+	border-radius: 8px;
+	padding: 1rem;
 }
-.list .info {
-  flex: 1;
-  margin-left: 1rem;
+.recommend-info {
+	margin-bottom: 0.8rem;
 }
-.info .head{
-  display: -webkit-flex;
-  display: flex;
-  margin-bottom: .4rem;
+.pond-name {
+	font-size: 1.4rem;
+	font-weight: 600;
+	color: #333;
+	margin-bottom: 0.5rem;
 }
-.head .title {
-  font-size: 1.4rem;
-  font-weight: 600;
-  flex: 1;
+.pond-stats {
+	font-size: 1.1rem;
+	color: #666;
+	margin-bottom: 0.5rem;
 }
-.head .level {
-  width: 3.4rem;
-  height: 2rem;
-  line-height: 2rem;
-  background: url('../assets/images/标签.png') no-repeat;
-  background-size: cover;
-  background-position: 110% 110%;
-  padding-left: .8rem;
-  box-sizing: border-box;
-  color: #fff;
+.pond-stats span {
+	margin-right: 1rem;
 }
-.info .text {
-  font-size: 1.2rem;
-  font-weight: 450;
-  margin-bottom: .6rem;
+.pond-desc {
+	display: flex;
+	align-items: center;
+	font-size: 1.1rem;
+	color: #999;
 }
-.info .hot {
-  font-style: 1.1rem;
-  color: #666;
-}</style>
+.tag {
+	background-color: #e6f7ff;
+	color: #1890ff;
+	font-size: 1rem;
+	padding: 0.1rem 0.4rem;
+	border-radius: 2px;
+	margin-right: 0.5rem;
+}
+.recommend-imgs {
+	display: flex;
+	margin-bottom: 0.8rem;
+}
+.pond-img {
+	width: 6rem;
+	height: 4.5rem;
+	margin-right: 0.5rem;
+	border-radius: 4px;
+	object-fit: cover;
+}
+.pond-distance {
+	text-align: center;
+	font-size: 1.1rem;
+	color: #999;
+	padding-top: 0.8rem;
+	border-top: 1px solid #f5f5f5;
+	background: url('../assets/images/add.png') no-repeat;
+	background-position: 30% 50%;
+	background-size: 12px 12px;
+}
+.bottom-block {
+	height: 5rem;
+}
+</style>

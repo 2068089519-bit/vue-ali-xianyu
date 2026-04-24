@@ -1,86 +1,228 @@
 <template>
 	<div class="wrapper">
-			<router-link to="/info" class="link">
-				<div class="img">
-					<img src="../assets/images/通知.png" alt="" class="avatar">
-				</div>
-				<div class="text">
-					<p class="name">通知</p>
-					<div class="desc">
-						<p class="detail">闲鱼奇葩说，U CAN U BIBI</p>
-						<span class="time">| 18小时前</span>
+		<div class="top-navbar">
+			<div class="logo">
+				<img src="../assets/images/logo.png" alt="闲鱼">
+				<span class="app-name">闲鱼</span>
+			</div>
+			<div class="nav-title">消息</div>
+			<div class="home-btn" @click="goHome">
+				<span>首页</span>
+			</div>
+		</div>
+		
+		<div class="content-area">
+			<router-link to="/info" class="message-item" v-if="login">
+				<div class="item-left">
+					<div class="avatar-wrap">
+						<img src="../assets/images/通知.png" alt="" class="avatar">
 					</div>
 				</div>
+				<div class="item-right">
+					<p class="name">系统通知</p>
+					<div class="desc-row">
+						<p class="detail">闲鱼奇葩说，U CAN U BIBI</p>
+						<span class="time">18小时前</span>
+					</div>
+				</div>
+				<span class="badge" v-if="hasUnread">3</span>
 			</router-link>
+			
+			<div class="message-item" v-if="login">
+				<div class="item-left">
+					<div class="avatar-wrap">
+						<img src="../assets/images/server.png" alt="" class="avatar">
+					</div>
+				</div>
+				<div class="item-right">
+					<p class="name">闲鱼客服</p>
+					<div class="desc-row">
+						<p class="detail">欢迎使用闲鱼，有任何问题请联系我们</p>
+						<span class="time">昨天</span>
+					</div>
+				</div>
+			</div>
+			
+			<div class="empty-tip" v-else>
+				<img src="../assets/images/message.png" alt="">
+				<p>请先登录查看消息</p>
+				<button class="login-btn" @click="tologin">去登录</button>
+			</div>
+		</div>
+		
+		<div class="bottom-block"></div>
 		<NavBottom ></NavBottom>
 	</div>
 </template>
 <script>
 import NavBottom from '@/components/NavBottom'
-import {mapActions} from 'vuex'
+import {mapGetters, mapActions} from 'vuex'
+import {Toast} from 'mint-ui'
 	export default {
 		components: {
 			NavBottom
 		},
+		data() {
+			return {
+				hasUnread: true
+			}
+		},
+		computed: mapGetters(['login']),
 		mounted() {
 			this.$store.dispatch('setCurindex', 3)
-			console.log(this.$store.state.mutation.curindex)
 		},
+		methods: {
+			goHome() {
+				this.$router.push({path: '/'})
+				this.$store.dispatch('setCurindex', 0)
+			},
+			tologin() {
+				this.$router.push({path: '/login'})
+			}
+		}
 	}
 </script>
-<style lang="css" scoped>
+<style scoped>
 .wrapper{
 	width: 100%;
-	background-color: #fff;
+	min-height: 100vh;
+	background-color: #f5f5f5;
 }
-.link {
+.top-navbar {
 	width: 100%;
-	height: 8rem;
-	display: -webkit-flex;
+	height: 4.5rem;
+	background-color: #ffda44;
+	z-index: 100;
+	position: fixed;
+	top: 0;
 	display: flex;
-	flex-direction: row;
 	align-items: center;
-	text-decoration: none;
-	color: #000;
-	padding: 0 1.2rem;
-	border-bottom: 1px solid #f7f7f7;
+	padding: 0 1rem;
+	box-sizing: border-box;
 }
-.link .img {
-	width: 6rem;
-	height: 6rem;
-	background-color: pink;
+.logo {
+	display: flex;
+	align-items: center;
+}
+.logo img {
+	width: 2.2rem;
+	height: 2.2rem;
+}
+.logo .app-name {
+	font-size: 1.4rem;
+	font-weight: 700;
+	color: #333;
+	margin-left: 0.4rem;
+}
+.nav-title {
+	flex: 1;
+	text-align: center;
+	font-size: 1.6rem;
+	font-weight: 700;
+	color: #333;
+}
+.home-btn {
+	color: #333;
+	font-size: 1.3rem;
+}
+.content-area {
+	margin-top: 4.5rem;
+	padding: 0.5rem;
+}
+.message-item {
+	display: flex;
+	align-items: center;
+	background-color: #fff;
+	padding: 1rem;
+	border-radius: 8px;
+	margin-bottom: 0.5rem;
+	position: relative;
+}
+.item-left {
+	margin-right: 1rem;
+}
+.avatar-wrap {
+	width: 4rem;
+	height: 4rem;
 	border-radius: 50%;
-	display: -webkit-flex;
+	background-color: #ffda44;
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	overflow: hidden;
 }
-.img img {
-	width: 4rem;
-
+.avatar {
+	width: 2.5rem;
+	height: 2.5rem;
 }
-p{
-	margin: 0;
-	padding: 0;
+.item-right {
+	flex: 1;
 }
-.text {
-	margin-left: 1rem;
-}
-.text .name {
-	font-size: 1.6rem;
+.name {
+	font-size: 1.5rem;
 	font-weight: 600;
-	margin-bottom: 1rem;
+	color: #333;
+	margin-bottom: 0.4rem;
 }
-.desc {
-	display: -webkit-flex;
-	display: -moz-flex;
-	display: -ms-flex;
-	display: -o-flex;
+.desc-row {
 	display: flex;
-	font-size: 1.3rem;
-	color: #888;
+	align-items: center;
+}
+.detail {
+	flex: 1;
+	font-size: 1.2rem;
+	color: #999;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 .time {
-	margin-left: 1rem;
+	font-size: 1.1rem;
+	color: #ccc;
+	margin-left: 0.5rem;
+}
+.badge {
+	position: absolute;
+	top: 0.8rem;
+	right: 1rem;
+	background-color: #ff4d4f;
+	color: #fff;
+	font-size: 1rem;
+	min-width: 1.5rem;
+	height: 1.5rem;
+	line-height: 1.5rem;
+	text-align: center;
+	border-radius: 0.75rem;
+	padding: 0 0.3rem;
+}
+.empty-tip {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 6rem 2rem;
+}
+.empty-tip img {
+	width: 6rem;
+	height: 6rem;
+	opacity: 0.5;
+	margin-bottom: 1.5rem;
+}
+.empty-tip p {
+	font-size: 1.4rem;
+	color: #999;
+	margin-bottom: 1.5rem;
+}
+.login-btn {
+	background-color: #ffda44;
+	color: #333;
+	font-size: 1.4rem;
+	font-weight: 600;
+	border: none;
+	padding: 0.8rem 2.5rem;
+	border-radius: 2rem;
+}
+.bottom-block {
+	height: 5rem;
 }
 </style>
